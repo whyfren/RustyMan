@@ -141,6 +141,7 @@ impl Game {
                 }
             }
             GameState::LevelSelect => {
+                self.selected_level = self.save.current_level;
                 match key {
                     "w" => {self.selected_level = self.selected_level.saturating_sub(1).max(1)}
                     "a" => {self.selected_level = self.selected_level.saturating_sub(5).max(1)}
