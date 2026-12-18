@@ -19,7 +19,28 @@ pub fn main_menu() -> Frame {
     frame.pushln("===============================", Color::Default, true);
         
     frame.push("Press Enter To ", Color::Default, true);
-    frame.pushln("Contnue", Color::Green, true);
+    frame.pushln("Play", Color::Green, true);
+
+    frame.push("Press Q To ", Color::Default, true);
+    frame.pushln("Exit", Color::Red, true);
+
+    frame.pushln("===============================", Color::Default, true);
+
+    frame
+}
+
+pub fn menu() -> Frame {
+    let mut frame = Frame::new();
+
+    frame.pushln("===============================", Color::Default, true);
+    frame.pushln("           RUSTYMAN            ", Color::Orange, true);
+    frame.pushln("===============================", Color::Default, true);
+        
+    frame.push("Press Enter To ", Color::Default, true);
+    frame.pushln("Resume", Color::Green, true);
+
+    frame.push("Press E To ", Color::Default, true);
+    frame.pushln("Select Level", Color::Yellow, true);
 
     frame.push("Press Q To ", Color::Default, true);
     frame.pushln("Exit", Color::Red, true);
@@ -139,10 +160,10 @@ pub fn ghost_detector(player: &Player, ghost: &Ghost) -> Frame {
     frame
 }
 
-pub fn select_level(selected_level: u8, save: &SaveData) -> Frame {
+pub fn select_level(save: &SaveData) -> Frame {
 
 
-    let page = (selected_level - 1) / LEVELS_PER_PAGE;
+    let page = (save.current_level - 1) / LEVELS_PER_PAGE;
     let total_pages = MAX_LEVEL.div_ceil(LEVELS_PER_PAGE);
 
     let start = page * LEVELS_PER_PAGE + 1;
@@ -154,18 +175,27 @@ pub fn select_level(selected_level: u8, save: &SaveData) -> Frame {
     frame.pushln("==================================", Color::Default, true);
 
     for level in start..=end {
-        if level == selected_level {
-            frame.push("> ", Color::Default, true);
+        if level == save.current_level {
+            frame.push("> ", Color::Rust, true);
         } else {
             frame.push("  ", Color::Default, true);
         }
-        frame.pushln(&format!("LEVEL {}", level), Color::Default, true);
+        frame.push(&format!("LEVEL {} ----------- ", level), Color::Default, true);
+
+        if save.is_done(level) {
+            frame.pushln("[  DONE  ]", Color::Green, true);
+        } else if !save.is_unlocked(level) {
+            frame.pushln("[ LOCKED ]", Color::Red, true);
+        } else {
+            frame.pushln("[UNLOCKED]", Color::Rust, true);
+            // frame.new_line();
+        }
     }
 
     frame.pushln("----------------------------------", Color::Default, true);
     frame.pushln("WASD: Move, Enter: Select, Q: Back", Color::Default, true);
     frame.pushln("==================================", Color::Default, true);
-    frame.pushformat(format!("Page : {}", page), Color::Default, true);
+    frame.pushformat(format!("Page : {} / {}", (page + 1), total_pages), Color::Default, true);
 
     frame
 }

@@ -19,6 +19,7 @@ impl SaveData {
         level == 1 || self.is_done(level - 1)
     }
 
+
     pub fn mark_done(&mut self, level: u8) {
         if !self.is_done(level) {
             self.completed_levels.push(level);

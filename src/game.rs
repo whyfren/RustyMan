@@ -5,15 +5,18 @@ use crate::player::Player;
 use crate::renderer::{
     Frame
 };
+use crate::storage::SaveData;
 use crate::ui::{
-    end, ghost_detector, header, level_continue, main_menu, stats, winning
+    end, ghost_detector, header, level_continue, main_menu, menu, select_level, stats, winning
 };
 
 #[derive(PartialEq, Clone, Copy)]
 pub enum GameState {
     MainMenu,
+    Menu,
     Playing,
     LevelWin,
+    LevelSelect,
     GameOver,
     TheEnd,
 }
@@ -29,9 +32,7 @@ pub struct Game {
     pub state: GameState,
     pub should_quit: bool,
 
-    pub selected_level: u8,
-    pub last_level: u8,
-    pub completed_level: Vec<u8>,
+    pub save: SaveData,
 }
 
 impl Game {
@@ -71,9 +72,7 @@ impl Game {
         state: GameState::MainMenu,
         should_quit: false,
 
-        selected_level: 1,
-        last_level: 1,
-        completed_level: Vec::new(),
+        save: SaveData::new(),
     }
     }
 
@@ -84,11 +83,19 @@ impl Game {
         match self.state {
             GameState::MainMenu => {
                 if key == "Enter"{
-                    self.state = GameState::Playing;
+                    self.state = GameState::LevelSelect;
                 } if key == "q"{
                     self.should_quit = true;
                 } else {
 
+                }
+            }
+            GameState::Menu => {
+                match key {
+                    "e" => {self.state = GameState::LevelSelect}
+                    "Enter" => {self.state = GameState::Playing}
+                    "q" => {self.state = GameState::MainMenu}
+                    _ => {}
                 }
             }
             GameState::Playing => {
@@ -97,7 +104,7 @@ impl Game {
                     "a" => {self.last_move = 'a'}
                     "s" => {self.last_move = 's'}
                     "d" => {self.last_move = 'd'}
-                    "q" => {self.state = GameState::MainMenu}
+                    "q" => {self.state = GameState::Menu}
                     _ => {}
                 }
             }
@@ -105,8 +112,36 @@ impl Game {
                 match key {
                     "Enter" => {
                         self.state = GameState::Playing;
-                        self.current_level += 1;
+                        self.save.current_level += 1;
                         self.current_map = get_map(self.current_level);
+                        self.last_move = ' ';
+                        self.pacman.pos_x = 7;
+                        self.pacman.pos_y = 7;
+                        self.pacman.last_move = ' ';
+                        self.pacman.lives = 3;
+                        self.pacman.power_mode_duration = 0;
+                        self.pacman.is_power_mode = false;
+                        self.ghost.pos_x = 7;
+                        self.ghost.pos_y = 5;
+                        self.ghost.live = true;
+                        self.pacman.score = 0;
+                    }
+                    "e" => {
+                        self.state = GameState::LevelSelect;
+                    }
+                    "q" => {self.state = GameState::MainMenu}
+                    _ => {}
+                }
+            }
+            GameState::LevelSelect => {
+                match key {
+                    "w" => {if self.save.current_level >  1 {self.save.current_level -= 1}}
+                    "a" => {if self.save.current_level >=  5 {self.save.current_level -= 5}}
+                    "s" => {if self.save.current_level <  MAX_LEVEL {self.save.current_level += 1}}
+                    "d" => {if self.save.current_level <=  (MAX_LEVEL.saturating_sub(5)) {self.save.current_level += 5}}
+                    "Enter" => {
+                        self.state = GameState::Playing;
+                        self.current_map = get_map(self.save.current_level);
                         self.last_move = ' ';
                         self.pacman.pos_x = 7;
                         self.pacman.pos_y = 7;
@@ -193,6 +228,8 @@ impl Game {
 
         if is_win(&self.current_map) {
             self.total_score += self.pacman.score;
+            self.save.mark_done(self.current_level);
+
             if self.current_level == MAX_LEVEL {
                 self.state = GameState::TheEnd;
             } else {
@@ -214,6 +251,8 @@ impl Game {
         match self.state {
             GameState::MainMenu => frame = main_menu(),
             
+           GameState::Menu => frame = menu(),
+
             GameState::Playing => {
                 frame.append(header(&self.current_level));
                 frame.append(render_map(& self.current_map, & self.pacman, & self.ghost));
@@ -223,6 +262,8 @@ impl Game {
             GameState::GameOver => frame = winning(false, &self.pacman, self.total_score),
             
             GameState::LevelWin => frame = level_continue(& self.current_level),
+
+            GameState::LevelSelect => frame = select_level(&self.save),
             
             GameState::TheEnd => frame = end(&self.pacman, self.total_score)
             
