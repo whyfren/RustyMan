@@ -1,13 +1,11 @@
 use crate::ghosts::GhostType::Chaser;
 use crate::ghosts::{Direction, Ghost};
-use crate::maps::{get_map, is_win, render_map, MapGrid, MAX_LEVEL};
+use crate::maps::{MAX_LEVEL, MapGrid, get_map, is_win, render_map};
 use crate::player::Player;
-use crate::renderer::{
-    Frame
-};
+use crate::renderer::Frame;
 use crate::storage::SaveData;
 use crate::ui::{
-    end, ghost_detector, header, level_continue, main_menu, menu, select_level, stats, winning
+    end, ghost_detector, header, level_continue, main_menu, menu, select_level, stats, winning,
 };
 
 #[derive(PartialEq, Clone, Copy)]
@@ -28,7 +26,7 @@ pub struct Game {
     selected_level: u8,
     total_score: i32,
     last_move: char,
-    
+
     pub state: GameState,
     pub should_quit: bool,
 
@@ -37,43 +35,43 @@ pub struct Game {
 
 impl Game {
     pub fn new() -> Game {
-        let pacman = Player{
-        // icon: 'C',
-        pos_x: 7,
-        pos_y: 7,
-        lives: 3,
-        score: 0,
-        is_power_mode: false,
-        power_mode_duration: 0,
-        last_move: ' '
-    };
+        let pacman = Player {
+            // icon: 'C',
+            pos_x: 7,
+            pos_y: 7,
+            lives: 3,
+            score: 0,
+            is_power_mode: false,
+            power_mode_duration: 0,
+            last_move: ' ',
+        };
 
-    // ghost declaration
-    let ghost: Ghost = Ghost{
-        // icon: 'G',
-        pos_x: 7,
-        pos_y: 5,
-        live: true,
-        last_dir: Direction::Up,
-        ghost_type: Chaser,
-        respawn_timer: 0,
-    };
-    
-    let current_level: u8 = 1;
-    let current_map: MapGrid = get_map(current_level);
+        // ghost declaration
+        let ghost: Ghost = Ghost {
+            // icon: 'G',
+            pos_x: 7,
+            pos_y: 5,
+            live: true,
+            last_dir: Direction::Up,
+            ghost_type: Chaser,
+            respawn_timer: 0,
+        };
 
-    return Game {
-        pacman,
-        ghost,
-        current_map,
-        selected_level: 1,
-        total_score: 0,
-        last_move: ' ',
-        state: GameState::MainMenu,
-        should_quit: false,
+        let current_level: u8 = 1;
+        let current_map: MapGrid = get_map(current_level);
 
-        save: SaveData::new(),
-    }
+        return Game {
+            pacman,
+            ghost,
+            current_map,
+            selected_level: 1,
+            total_score: 0,
+            last_move: ' ',
+            state: GameState::MainMenu,
+            should_quit: false,
+
+            save: SaveData::new(),
+        };
     }
 
     pub fn start_level(&mut self, level: u8) {
@@ -94,98 +92,82 @@ impl Game {
         self.pacman.score = 0;
     }
 
-
-
     pub fn handle_input(&mut self, key: &str) {
-        
         match self.state {
             GameState::MainMenu => {
-                if key == "Enter"{
+                if key == "Enter" {
                     self.state = GameState::LevelSelect;
                     self.selected_level = self.save.current_level;
-                } if key == "q"{
+                }
+                if key == "q" {
                     self.should_quit = true;
                 } else {
-
                 }
             }
-            GameState::Menu => {
-                match key {
-                    "e" => {
-                        self.state = GameState::LevelSelect;
-                        self.selected_level = self.save.current_level;
-                    }
-                    "Enter" => {self.state = GameState::Playing}
-                    "q" => {self.state = GameState::MainMenu}
-                    _ => {}
+            GameState::Menu => match key {
+                "e" => {
+                    self.state = GameState::LevelSelect;
+                    self.selected_level = self.save.current_level;
                 }
-            }
-            GameState::Playing => {
-                match key {
-                    "w" => {self.last_move = 'w'}
-                    "a" => {self.last_move = 'a'}
-                    "s" => {self.last_move = 's'}
-                    "d" => {self.last_move = 'd'}
-                    "q" => {self.state = GameState::Menu}
-                    _ => {}
+                "Enter" => self.state = GameState::Playing,
+                "q" => self.state = GameState::MainMenu,
+                _ => {}
+            },
+            GameState::Playing => match key {
+                "w" => self.last_move = 'w',
+                "a" => self.last_move = 'a',
+                "s" => self.last_move = 's',
+                "d" => self.last_move = 'd',
+                "q" => self.state = GameState::Menu,
+                _ => {}
+            },
+            GameState::LevelWin => match key {
+                "Enter" => {
+                    self.start_level(self.selected_level + 1);
                 }
-            }
-            GameState::LevelWin => {
-                match key {
-                    "Enter" => {
-                        self.start_level(self.selected_level + 1);
-                    }
-                    "e" => {
-                        self.state = GameState::LevelSelect;
-                        self.selected_level = self.save.current_level;
-                    }
-                    "q" => {
-                        self.state = GameState::MainMenu;
-                    }
-                    _ => {}
+                "e" => {
+                    self.state = GameState::LevelSelect;
+                    self.selected_level = self.save.current_level;
                 }
-            }
-            GameState::LevelSelect => {
-                
-                match key {
-                    "w" => {self.selected_level = self.selected_level.saturating_sub(1).max(1)}
-                    "a" => {self.selected_level = self.selected_level.saturating_sub(5).max(1)}
-                    "s" => {self.selected_level = self.selected_level.saturating_add(1).min(MAX_LEVEL)}
-                    "d" => {self.selected_level = self.selected_level.saturating_add(5).min(MAX_LEVEL)}
-                    "Enter" => {
-                        if self.save.is_unlocked(self.selected_level) {
-                            self.start_level(self.selected_level);
-                        }
-                    }
-                    "q" => {self.state = GameState::MainMenu}
-                    _ => {}
+                "q" => {
+                    self.state = GameState::MainMenu;
                 }
-            }
-            GameState::GameOver => {
-                match key {
-                    "Enter" => {
+                _ => {}
+            },
+            GameState::LevelSelect => match key {
+                "w" => self.selected_level = self.selected_level.saturating_sub(1).max(1),
+                "a" => self.selected_level = self.selected_level.saturating_sub(5).max(1),
+                "s" => self.selected_level = self.selected_level.saturating_add(1).min(MAX_LEVEL),
+                "d" => self.selected_level = self.selected_level.saturating_add(5).min(MAX_LEVEL),
+                "Enter" => {
+                    if self.save.is_unlocked(self.selected_level) {
                         self.start_level(self.selected_level);
                     }
-                    "q" => {self.state = GameState::MainMenu}
-                    _ => {}
                 }
-            }
-            GameState::TheEnd => {
-                match key {
-                    "Enter" => {
-                        self.start_level(1);
-                    }
-                    "q" => {self.state = GameState::MainMenu}
-                    _ => {}
+                "q" => self.state = GameState::MainMenu,
+                _ => {}
+            },
+            GameState::GameOver => match key {
+                "Enter" => {
+                    self.start_level(self.selected_level);
                 }
-            }
+                "q" => self.state = GameState::MainMenu,
+                _ => {}
+            },
+            GameState::TheEnd => match key {
+                "Enter" => {
+                    self.start_level(1);
+                }
+                "q" => self.state = GameState::MainMenu,
+                _ => {}
+            },
         }
     }
 
-
-
     pub fn tick(&mut self) {
-        if self.state != GameState::Playing{return;}
+        if self.state != GameState::Playing {
+            return;
+        }
         // player movement
         if self.last_move != ' ' {
             self.pacman.movement(self.last_move, &self.current_map);
@@ -201,7 +183,7 @@ impl Game {
         // checking ghost collision
         self.pacman.check_ghost_collision(&mut self.ghost);
 
-        // ghost movement 
+        // ghost movement
         if self.ghost.live {
             self.ghost.movement(&self.current_map, &mut self.pacman);
         } else if self.ghost.respawn_timer > 0 {
@@ -214,7 +196,6 @@ impl Game {
 
         // checking ghost collision (again)
         self.pacman.check_ghost_collision(&mut self.ghost);
-
 
         if is_win(&self.current_map) {
             self.total_score += self.pacman.score;
@@ -232,31 +213,28 @@ impl Game {
             self.total_score += self.pacman.score;
             self.state = GameState::GameOver;
         }
-
-
     }
 
     pub fn render(&self) -> Frame {
         let mut frame = Frame::new();
         match self.state {
             GameState::MainMenu => frame = main_menu(),
-            
-           GameState::Menu => frame = menu(),
+
+            GameState::Menu => frame = menu(),
 
             GameState::Playing => {
                 frame.append(header(&self.selected_level));
-                frame.append(render_map(& self.current_map, & self.pacman, & self.ghost));
+                frame.append(render_map(&self.current_map, &self.pacman, &self.ghost));
                 frame.append(stats(&self.pacman));
                 frame.append(ghost_detector(&self.pacman, &self.ghost));
-            },
+            }
             GameState::GameOver => frame = winning(false, &self.pacman, self.total_score),
-            
-            GameState::LevelWin => frame = level_continue(& self.selected_level),
 
-            GameState::LevelSelect => frame = select_level(self.selected_level,     &self.save),
-            
-            GameState::TheEnd => frame = end(&self.pacman, self.total_score)
-            
+            GameState::LevelWin => frame = level_continue(&self.selected_level),
+
+            GameState::LevelSelect => frame = select_level(self.selected_level, &self.save),
+
+            GameState::TheEnd => frame = end(&self.pacman, self.total_score),
         }
 
         frame

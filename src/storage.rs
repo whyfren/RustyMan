@@ -4,7 +4,7 @@ pub struct SaveData {
 }
 
 impl SaveData {
-    pub fn new() -> SaveData{
+    pub fn new() -> SaveData {
         SaveData {
             current_level: 1,
             completed_levels: Vec::new(),
@@ -18,7 +18,6 @@ impl SaveData {
     pub fn is_unlocked(&self, level: u8) -> bool {
         level == 1 || self.is_done(level - 1)
     }
-
 
     pub fn mark_done(&mut self, level: u8) {
         if !self.is_done(level) {
