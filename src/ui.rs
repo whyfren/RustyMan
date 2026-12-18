@@ -93,7 +93,11 @@ pub fn level_continue(current_level: & u8) -> Frame {
         frame.pushln("===============================", Color::Default, true);
         frame.pushformat(format!("         Level {} Cleared \n", current_level), Color::Default, true);
         frame.push("Press Enter To ", Color::Default, true);
-        frame.pushln("Contnue", Color::Green, true);
+        frame.pushln("Resume", Color::Green, true);
+
+        frame.push("Press E To ", Color::Default, true);
+        frame.pushln("Select Level", Color::Yellow, true);
+
         frame.push("Press Q To ", Color::Default, true);
         frame.pushln("Exit", Color::Red, true);
         frame.pushln("===============================", Color::Default, true);
