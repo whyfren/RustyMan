@@ -76,10 +76,11 @@ impl Game {
     }
     }
 
-    pub fn start_level(&mut self) {
+    pub fn start_level(&mut self, level: u8) {
         self.state = GameState::Playing;
-        self.save.current_level += 1;
-        self.current_map = get_map(self.selected_level);
+        self.save.current_level = level;
+        self.selected_level = level;
+        self.current_map = get_map(level);
         self.last_move = ' ';
         self.pacman.pos_x = 7;
         self.pacman.pos_y = 7;
@@ -128,12 +129,14 @@ impl Game {
             GameState::LevelWin => {
                 match key {
                     "Enter" => {
-                        self.start_level();
+                        self.start_level(self.selected_level + 1);
                     }
                     "e" => {
                         self.state = GameState::LevelSelect;
                     }
-                    "q" => {self.state = GameState::MainMenu}
+                    "q" => {
+                        self.state = GameState::MainMenu;
+                    }
                     _ => {}
                 }
             }
@@ -144,8 +147,8 @@ impl Game {
                     "s" => {self.selected_level = self.selected_level.saturating_add(1).min(MAX_LEVEL)}
                     "d" => {self.selected_level = self.selected_level.saturating_add(5).min(MAX_LEVEL)}
                     "Enter" => {
-                        if !self.save.is_unlocked(self.selected_level) {
-                            self.start_level();
+                        if self.save.is_unlocked(self.selected_level) {
+                            self.start_level(self.selected_level);
                         }
                     }
                     "q" => {self.state = GameState::MainMenu}
@@ -155,7 +158,7 @@ impl Game {
             GameState::GameOver => {
                 match key {
                     "Enter" => {
-                        self.start_level();
+                        self.start_level(self.selected_level);
                     }
                     "q" => {self.state = GameState::MainMenu}
                     _ => {}
@@ -207,17 +210,6 @@ impl Game {
         // checking ghost collision (again)
         self.pacman.check_ghost_collision(&mut self.ghost);
 
-        // win condition handling
-        // if is_win(&self.current_map) {
-        //     self.win = true;
-        //     self.game_stop = true;
-        // }
-        // if self.pacman.lives == 0 {
-        //     self.win = false;
-        //     self.game_stop = true;
-        // }
-        // // win handling/
-
 
         if is_win(&self.current_map) {
             self.total_score += self.pacman.score;
@@ -256,7 +248,7 @@ impl Game {
             
             GameState::LevelWin => frame = level_continue(& self.selected_level),
 
-            GameState::LevelSelect => frame = select_level(&self.save),
+            GameState::LevelSelect => frame = select_level(self.selected_level,     &self.save),
             
             GameState::TheEnd => frame = end(&self.pacman, self.total_score)
             

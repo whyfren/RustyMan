@@ -160,7 +160,7 @@ pub fn ghost_detector(player: &Player, ghost: &Ghost) -> Frame {
     frame
 }
 
-pub fn select_level(save: &SaveData) -> Frame {
+pub fn select_level(selected: u8, save: &SaveData) -> Frame {
 
 
     let page = (save.current_level - 1) / LEVELS_PER_PAGE;
@@ -175,7 +175,7 @@ pub fn select_level(save: &SaveData) -> Frame {
     frame.pushln("==================================", Color::Default, true);
 
     for level in start..=end {
-        if level == save.current_level {
+        if level == selected {
             frame.push("> ", Color::Rust, true);
         } else {
             frame.push("  ", Color::Default, true);
