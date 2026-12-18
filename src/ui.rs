@@ -6,6 +6,7 @@ use crate::renderer::{
     Color
 };
 use crate::player::Player; 
+use crate::storage::SaveData;
 
 pub fn main_menu() -> Frame {
     let mut frame = Frame::new();
@@ -132,5 +133,27 @@ pub fn ghost_detector(player: &Player, ghost: &Ghost) -> Frame {
             frame.pushln("OK                             ", Color::Green, true);
         }
         frame.pushln("===============================", Color::Default, true);
+    frame
+}
+
+pub fn select_level(selected_level: u8, save: SaveData) -> Frame {
+    const LEVELS_PER_PAGE: u8 = 5;
+
+    let page = (selected_level - 1) / LEVELS_PER_PAGE;
+    let total_pages = MAX_LEVEL.div_ceil(LEVELS_PER_PAGE);
+    let start = page * LEVELS_PER_PAGE + 1;
+    let end = (start + LEVELS_PER_PAGE - 1).min(MAX_LEVEL);
+
+    let mut frame = Frame::new();
+    frame.pushln("==================================", Color::Default, true);
+    frame.pushln("           LEVEL SELECT           ", Color::Default, true);
+    frame.pushln("==================================", Color::Default, true);
+
+
+    frame.pushln("----------------------------------", Color::Default, true);
+    frame.pushln("WASD: Move, Enter: Select, Q: Back", Color::Default, true);
+    frame.pushln("==================================", Color::Default, true);
+    frame.pushformat(format!("Page : {}", current_page), Color::Default, true);
+
     frame
 }

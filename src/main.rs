@@ -15,6 +15,7 @@ mod player;
 mod ui;
 mod renderer;
 mod game;
+mod storage;
 
 use renderer::{
     terminal_render

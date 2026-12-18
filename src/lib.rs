@@ -9,6 +9,7 @@ mod player;
 mod ghosts;
 mod maps;
 mod renderer;
+mod storage;
 
 use wasm_bindgen::prelude::*;
 

@@ -25,8 +25,13 @@ pub struct Game {
     current_level: u8,
     total_score: i32,
     last_move: char,
+    
     pub state: GameState,
     pub should_quit: bool,
+
+    pub selected_level: u8,
+    pub last_level: u8,
+    pub completed_level: Vec<u8>,
 }
 
 impl Game {
