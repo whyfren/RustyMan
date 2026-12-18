@@ -19,13 +19,13 @@ also you can have temporary **full view** by eating **power pallete!** you can *
 ---
 | Main Menu | Gameplay |
 | :---: | :---: |
-|![Terminal Main Menu](docs/screenshoot/Terminal_MainMenu.png)|![Terminal Game Play](docs/screenshoot/Terminal_GamePlay.png)|
+|![Terminal Main Menu](https://raw.githubusercontent.com/whyfren/RustyMan/main/docs/screenshoot/Terminal_MainMenu.png)|![Terminal Game Play](https://raw.githubusercontent.com/whyfren/RustyMan/main/docs/screenshoot/Terminal_GamePlay.png)|
 
 ### Website
 ---
 | Main Menu | Gameplay |
 | :---: | :---: |
-|![Web Main Menu](docs/screenshoot/Web_MainMenu.png)|![Web Game Play](docs/screenshoot/Web_GamePlay.png)  |
+|![Web Main Menu](https://raw.githubusercontent.com/whyfren/RustyMan/main/docs/screenshoot/Web_MainMenu.png)|![Web Game Play](https://raw.githubusercontent.com/whyfren/RustyMan/main/docs/screenshoot/Web_GamePlay.png)  |
 
    
 
