@@ -78,7 +78,7 @@ impl Player {
                         ghost.respawn_timer = 50;
                         self.score += 200;
                     } else {
-                        self.lives -= 1;
+                        self.lives = self.lives.saturating_sub(1);
                         self.pos_x = 7;
                         self.pos_y = 7;
                     }
