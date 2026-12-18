@@ -184,7 +184,7 @@ pub fn select_level(selected: u8, save: &SaveData) -> Frame {
         } else {
             frame.push("  ", Color::Default, true);
         }
-        frame.push(&format!("LEVEL {} ----------- ", level), Color::Default, true);
+        frame.push(&format!("LEVEL {:<2} ----------  ", level), Color::Default, true);
 
         if save.is_done(level) {
             frame.pushln("[  DONE  ]", Color::Green, true);
