@@ -70,6 +70,10 @@ impl Game {
         last_move: ' ',
         state: GameState::MainMenu,
         should_quit: false,
+
+        selected_level: 1,
+        last_level: 1,
+        completed_level: Vec::new(),
     }
     }
 

@@ -4,11 +4,11 @@ pub struct SaveData {
 }
 
 impl SaveData {
-    pub fn new(){
+    pub fn new() -> SaveData{
         SaveData {
             current_level: 1,
             completed_levels: Vec::new(),
-        };
+        }
     }
 
     pub fn is_done(&self, level: u8) -> bool {
