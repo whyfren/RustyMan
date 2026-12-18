@@ -25,7 +25,7 @@ pub struct Game {
     pacman: Player,
     ghost: Ghost,
     current_map: MapGrid,
-    current_level: u8,
+    selected_level: u8,
     total_score: i32,
     last_move: char,
     
@@ -66,7 +66,7 @@ impl Game {
         pacman,
         ghost,
         current_map,
-        current_level: 1,
+        selected_level: 1,
         total_score: 0,
         last_move: ' ',
         state: GameState::MainMenu,
@@ -74,6 +74,23 @@ impl Game {
 
         save: SaveData::new(),
     }
+    }
+
+    pub fn start_level(&mut self) {
+        self.state = GameState::Playing;
+        self.save.current_level += 1;
+        self.current_map = get_map(self.selected_level);
+        self.last_move = ' ';
+        self.pacman.pos_x = 7;
+        self.pacman.pos_y = 7;
+        self.pacman.last_move = ' ';
+        self.pacman.lives = 3;
+        self.pacman.power_mode_duration = 0;
+        self.pacman.is_power_mode = false;
+        self.ghost.pos_x = 7;
+        self.ghost.pos_y = 5;
+        self.ghost.live = true;
+        self.pacman.score = 0;
     }
 
 
@@ -111,20 +128,7 @@ impl Game {
             GameState::LevelWin => {
                 match key {
                     "Enter" => {
-                        self.state = GameState::Playing;
-                        self.save.current_level += 1;
-                        self.current_map = get_map(self.current_level);
-                        self.last_move = ' ';
-                        self.pacman.pos_x = 7;
-                        self.pacman.pos_y = 7;
-                        self.pacman.last_move = ' ';
-                        self.pacman.lives = 3;
-                        self.pacman.power_mode_duration = 0;
-                        self.pacman.is_power_mode = false;
-                        self.ghost.pos_x = 7;
-                        self.ghost.pos_y = 5;
-                        self.ghost.live = true;
-                        self.pacman.score = 0;
+                        self.start_level();
                     }
                     "e" => {
                         self.state = GameState::LevelSelect;
@@ -135,24 +139,14 @@ impl Game {
             }
             GameState::LevelSelect => {
                 match key {
-                    "w" => {if self.save.current_level >  1 {self.save.current_level -= 1}}
-                    "a" => {if self.save.current_level >=  5 {self.save.current_level -= 5}}
-                    "s" => {if self.save.current_level <  MAX_LEVEL {self.save.current_level += 1}}
-                    "d" => {if self.save.current_level <=  (MAX_LEVEL.saturating_sub(5)) {self.save.current_level += 5}}
+                    "w" => {self.selected_level = self.selected_level.saturating_sub(1).max(1)}
+                    "a" => {self.selected_level = self.selected_level.saturating_sub(5).max(1)}
+                    "s" => {self.selected_level = self.selected_level.saturating_add(1).min(MAX_LEVEL)}
+                    "d" => {self.selected_level = self.selected_level.saturating_add(5).min(MAX_LEVEL)}
                     "Enter" => {
-                        self.state = GameState::Playing;
-                        self.current_map = get_map(self.save.current_level);
-                        self.last_move = ' ';
-                        self.pacman.pos_x = 7;
-                        self.pacman.pos_y = 7;
-                        self.pacman.last_move = ' ';
-                        self.pacman.lives = 3;
-                        self.pacman.power_mode_duration = 0;
-                        self.pacman.is_power_mode = false;
-                        self.ghost.pos_x = 7;
-                        self.ghost.pos_y = 5;
-                        self.ghost.live = true;
-                        self.pacman.score = 0;
+                        if !self.save.is_unlocked(self.selected_level) {
+                            self.start_level();
+                        }
                     }
                     "q" => {self.state = GameState::MainMenu}
                     _ => {}
@@ -161,8 +155,7 @@ impl Game {
             GameState::GameOver => {
                 match key {
                     "Enter" => {
-                        *self = Game::new();
-                        self.state = GameState::Playing;
+                        self.start_level();
                     }
                     "q" => {self.state = GameState::MainMenu}
                     _ => {}
@@ -228,9 +221,9 @@ impl Game {
 
         if is_win(&self.current_map) {
             self.total_score += self.pacman.score;
-            self.save.mark_done(self.current_level);
+            self.save.mark_done(self.selected_level);
 
-            if self.current_level == MAX_LEVEL {
+            if self.selected_level == MAX_LEVEL {
                 self.state = GameState::TheEnd;
             } else {
                 self.state = GameState::LevelWin;
@@ -254,14 +247,14 @@ impl Game {
            GameState::Menu => frame = menu(),
 
             GameState::Playing => {
-                frame.append(header(&self.current_level));
+                frame.append(header(&self.selected_level));
                 frame.append(render_map(& self.current_map, & self.pacman, & self.ghost));
                 frame.append(stats(&self.pacman));
                 frame.append(ghost_detector(&self.pacman, &self.ghost));
             },
             GameState::GameOver => frame = winning(false, &self.pacman, self.total_score),
             
-            GameState::LevelWin => frame = level_continue(& self.current_level),
+            GameState::LevelWin => frame = level_continue(& self.selected_level),
 
             GameState::LevelSelect => frame = select_level(&self.save),
             
