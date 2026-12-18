@@ -89,6 +89,8 @@ impl Game {
         self.ghost.pos_x = 7;
         self.ghost.pos_y = 5;
         self.ghost.live = true;
+        self.ghost.respawn_timer = 0;
+        self.ghost.last_dir = Direction::Up;
         self.pacman.score = 0;
     }
 
@@ -148,6 +150,10 @@ impl Game {
                 _ => {}
             },
             GameState::GameOver => match key {
+                "e" => {
+                    self.state = GameState::LevelSelect;
+                    self.selected_level = self.save.current_level;
+                }
                 "Enter" => {
                     self.start_level(self.selected_level);
                 }
@@ -155,6 +161,10 @@ impl Game {
                 _ => {}
             },
             GameState::TheEnd => match key {
+                "e" => {
+                    self.state = GameState::LevelSelect;
+                    self.selected_level = self.save.current_level;
+                }
                 "Enter" => {
                     self.start_level(1);
                 }

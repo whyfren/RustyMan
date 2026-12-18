@@ -65,13 +65,19 @@ pub fn winning(win: bool, player: &Player, total_score: i32) -> Frame {
     frame.push("TOTAL SCORE: ", Color::Default, true);
     frame.pushln(&total_score.to_string(), Color::Default, true);
 
-    frame.push("Press Q To ", Color::Default, true);
-    frame.pushln("Exit", Color::Red, true);
-
     if win {
         frame.push("Press Enter To ", Color::Default, true);
         frame.pushln("Contnue", Color::Green, true);
+    } else {
+        frame.push("Press Enter To ", Color::Default, true);
+        frame.pushln("Retry", Color::Green, true);
     }
+
+    frame.push("Press E To ", Color::Default, true);
+    frame.pushln("Select Level", Color::Red, true);
+
+    frame.push("Press Q To ", Color::Default, true);
+    frame.pushln("Exit", Color::Red, true);
 
     frame.pushln("===============================", Color::Default, true);
 
@@ -88,7 +94,7 @@ pub fn level_continue(current_level: &u8) -> Frame {
         true,
     );
     frame.push("Press Enter To ", Color::Default, true);
-    frame.pushln("Resume", Color::Green, true);
+    frame.pushln("Continue", Color::Green, true);
 
     frame.push("Press E To ", Color::Default, true);
     frame.pushln("Select Level", Color::Yellow, true);
@@ -106,11 +112,21 @@ pub fn end(player: &Player, total_score: i32) -> Frame {
 
     frame.pushln("The End", Color::Green, true);
 
+    frame.pushln("===============================", Color::Default, true);
+
     frame.push("YOUR SCORE: ", Color::Default, true);
     frame.pushln(&player.score.to_string(), Color::Default, true);
 
     frame.push("TOTAL SCORE: ", Color::Default, true);
     frame.pushln(&total_score.to_string(), Color::Default, true);
+
+    frame.pushln("===============================", Color::Default, true);
+
+    frame.push("Press Enter To ", Color::Default, true);
+    frame.pushln("Play again", Color::Green, true);
+
+    frame.push("Press E To ", Color::Default, true);
+    frame.pushln("Select Level", Color::Yellow, true);
 
     frame.push("Press Q To ", Color::Default, true);
     frame.pushln("Exit", Color::Red, true);
@@ -201,7 +217,7 @@ pub fn select_level(selected: u8, save: &SaveData) -> Frame {
     frame.pushln("WASD: Move, Enter: Select, Q: Back", Color::Default, true);
     frame.pushln("==================================", Color::Default, true);
     frame.pushformat(
-        format!("Page : {} / {}", (page + 1), total_pages),
+        format!("Page : {} / {} \n", (page + 1), total_pages),
         Color::Default,
         true,
     );
