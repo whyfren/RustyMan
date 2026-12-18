@@ -1,9 +1,10 @@
 //libraries
-#[cfg(not(target_arch = "wasm32"))] use rand;
+#[cfg(not(target_arch = "wasm32"))]
+use rand;
 
 // fromm other file
 use crate::maps::MapGrid;
-use crate::player::{Player};
+use crate::player::Player;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Direction {
@@ -19,8 +20,7 @@ pub enum GhostType {
     Patrol,
 }
 
-
-pub struct Ghost{
+pub struct Ghost {
     // pub icon: char,
     pub pos_x: usize,
     pub pos_y: usize,
@@ -28,7 +28,6 @@ pub struct Ghost{
     pub last_dir: Direction,
     pub ghost_type: GhostType,
     pub respawn_timer: u8,
-
 }
 
 impl Direction {
@@ -43,22 +42,16 @@ impl Direction {
 }
 
 impl Ghost {
-    pub fn movement (&mut self, map: &MapGrid, player: &mut Player){
-
-        
-
-
-
+    pub fn movement(&mut self, map: &MapGrid, player: &mut Player) {
         let all_dirs = [
             Direction::Up,
             Direction::Down,
             Direction::Right,
-            Direction::Left
+            Direction::Left,
         ];
 
         let mut candidate_moves: Vec<(Direction, usize, usize, usize)> = Vec::new();
 
-        
         let chosen_move: Option<&(Direction, usize, usize, usize)>;
 
         for dir in all_dirs {
@@ -66,13 +59,13 @@ impl Ghost {
             let mut next_y = self.pos_y;
 
             match dir {
-                Direction::Down => {next_y += 1}
-                Direction::Up => {next_y -= 1}
-                Direction::Left => {next_x -= 1}
-                Direction::Right => {next_x += 1}
+                Direction::Down => next_y += 1,
+                Direction::Up => next_y -= 1,
+                Direction::Left => next_x -= 1,
+                Direction::Right => next_x += 1,
             }
 
-            if map[next_y][next_x] != '#'{
+            if map[next_y][next_x] != '#' {
                 let dist = next_x.abs_diff(player.pos_x) + next_y.abs_diff(player.pos_y);
                 candidate_moves.push((dir, next_x, next_y, dist));
             }
@@ -83,7 +76,6 @@ impl Ghost {
             candidate_moves.retain(|item| item.0 != opp);
         }
 
-
         if player.is_power_mode {
             chosen_move = candidate_moves.iter().max_by_key(|item| item.3);
         } else {
@@ -93,10 +85,14 @@ impl Ghost {
                 let len = candidate_moves.len();
 
                 #[cfg(not(target_arch = "wasm32"))]
-                let rand: usize = if len > 0 { rand::random_range(0..len) } else { 0 };
+                let rand: usize = if len > 0 {
+                    rand::random_range(0..len)
+                } else {
+                    0
+                };
 
                 #[cfg(target_arch = "wasm32")]
-                let rand: usize = (js_sys::Math::random()*len as f64) as usize;
+                let rand: usize = (js_sys::Math::random() * len as f64) as usize;
 
                 chosen_move = candidate_moves.get(rand)
             } else {

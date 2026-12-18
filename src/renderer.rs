@@ -1,8 +1,5 @@
 #[cfg(not(target_arch = "wasm32"))]
-use crossterm::style::{
-    Stylize,
-    StyledContent
-};
+use crossterm::style::{StyledContent, Stylize};
 
 #[derive(Clone, Copy)]
 pub enum Color {
@@ -15,29 +12,29 @@ pub enum Color {
     Blue,
     Cyan,
     Magenta,
-    White
+    White,
 }
 
 pub struct StyledSpan {
     pub text: String,
     pub color: Color,
-    pub bold:  bool,
+    pub bold: bool,
 }
 
 pub struct Frame {
-    pub spans:Vec<StyledSpan>
+    pub spans: Vec<StyledSpan>,
 }
 
 impl Frame {
     pub fn new() -> Frame {
-        Frame{spans: Vec::new()} 
+        Frame { spans: Vec::new() }
     }
 
     pub fn push(&mut self, text: &str, color: Color, bold: bool) {
         self.spans.push(StyledSpan {
             text: text.to_string(),
             color,
-            bold
+            bold,
         });
     }
 
@@ -45,7 +42,7 @@ impl Frame {
         self.spans.push(StyledSpan {
             text: format!("{}\n", text.to_string()),
             color,
-            bold
+            bold,
         });
     }
 
@@ -53,7 +50,7 @@ impl Frame {
         self.spans.push(StyledSpan {
             text: text,
             color,
-            bold
+            bold,
         });
     }
 
@@ -66,31 +63,54 @@ impl Frame {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))] pub fn terminal_render(frame: &    Frame) {
+#[cfg(not(target_arch = "wasm32"))]
+pub fn terminal_render(frame: &Frame) {
     for span in &frame.spans {
         let c: String;
         let mut stylied: StyledContent<String>;
         c = span.text.to_string();
-        
 
         match span.color {
-            Color::Green => {stylied = c.green();}
-            Color::Yellow => {stylied = c.yellow();}
-            Color::Orange => {stylied = c.dark_yellow();}
-            Color::Red => {stylied = c.red();}
-            Color::Rust => {stylied = c.dark_yellow();}
-            Color::Blue => {stylied = c.blue();}
-            Color::Cyan=> {stylied = c.cyan();}
-            Color::Magenta => {stylied = c.magenta();}
-            Color::White => {stylied = c.white();}
-            Color::Default => {stylied = c.reset();}
+            Color::Green => {
+                stylied = c.green();
+            }
+            Color::Yellow => {
+                stylied = c.yellow();
+            }
+            Color::Orange => {
+                stylied = c.dark_yellow();
+            }
+            Color::Red => {
+                stylied = c.red();
+            }
+            Color::Rust => {
+                stylied = c.dark_yellow();
+            }
+            Color::Blue => {
+                stylied = c.blue();
+            }
+            Color::Cyan => {
+                stylied = c.cyan();
+            }
+            Color::Magenta => {
+                stylied = c.magenta();
+            }
+            Color::White => {
+                stylied = c.white();
+            }
+            Color::Default => {
+                stylied = c.reset();
+            }
         }
-        if span.bold {stylied = stylied.bold()}
+        if span.bold {
+            stylied = stylied.bold()
+        }
         print!("{}", stylied);
     }
 }
 
-#[cfg(target_arch = "wasm32")] pub fn web_render(frame: &Frame) -> String {
+#[cfg(target_arch = "wasm32")]
+pub fn web_render(frame: &Frame) -> String {
     let mut out = String::new();
     for span in &frame.spans {
         let class_name = match span.color {
@@ -106,9 +126,15 @@ impl Frame {
             Color::Default => "Default",
         };
         if span.bold {
-            out.push_str(&format!("<span class=\"{} bold\">{}</span>", class_name, span.text));
+            out.push_str(&format!(
+                "<span class=\"{} bold\">{}</span>",
+                class_name, span.text
+            ));
         } else {
-            out.push_str(&format!("<span class=\"{}\">{}</span>", class_name, span.text));
+            out.push_str(&format!(
+                "<span class=\"{}\">{}</span>",
+                class_name, span.text
+            ));
         }
     }
     out

@@ -1,31 +1,27 @@
 // libraries
+use crossterm::{
+    cursor::{Hide, MoveTo, Show},
+    event::{self, Event, KeyCode, KeyEventKind},
+    execute,
+    terminal::{
+        Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode,
+        enable_raw_mode,
+    },
+};
 use std::io::stdout;
 use std::time::Duration;
-use crossterm::{
-    cursor::{Hide, MoveTo, Show}, 
-    event::{self, Event, KeyCode, KeyEventKind},
-    execute, 
-    terminal::{Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode}
-};
 
 // from other file
+mod game;
 mod ghosts;
 mod maps;
 mod player;
-mod ui;
 mod renderer;
-mod game;
+mod storage;
+mod ui;
 
-use renderer::{
-    terminal_render
-};
-use game::{
-    Game,
-    GameState
-};
-
-
-
+use game::{Game, GameState};
+use renderer::terminal_render;
 
 fn main() {
     enable_raw_mode().unwrap();
@@ -34,7 +30,7 @@ fn main() {
 
     let mut game = Game::new();
     let mut last_state: GameState = GameState::MainMenu;
-    
+
     loop {
         execute!(stdout(), MoveTo(0, 0), Hide).unwrap();
 
@@ -42,7 +38,6 @@ fn main() {
             execute!(stdout(), Clear(ClearType::All)).unwrap();
             last_state = game.state;
         }
-        
 
         terminal_render(&game.render());
         if let Some(c) = read_input() {
@@ -52,11 +47,15 @@ fn main() {
             } else if c == 'q' {
                 execute!(stdout(), Clear(ClearType::All)).unwrap();
                 game.handle_input("q");
-            } else {game.handle_input(&c.to_string());}
+            } else {
+                game.handle_input(&c.to_string());
+            }
         }
         game.tick();
 
-        if game.should_quit {break;}
+        if game.should_quit {
+            break;
+        }
     }
 
     execute!(stdout(), Clear(ClearType::All)).unwrap();
@@ -66,16 +65,16 @@ fn main() {
 
 pub fn read_input() -> Option<char> {
     // its for handling input so fucking long
-        if event::poll(Duration::from_millis(200)).unwrap() {
-            if let Event::Key(key_event) = event::read().unwrap() {
-                if key_event.kind == KeyEventKind::Press {
-                    match key_event.code {
-                        KeyCode::Char(c) => return Some(c),
-                        KeyCode::Enter => return Some('\n'),
-                        _ => {}
-                    }
+    if event::poll(Duration::from_millis(200)).unwrap() {
+        if let Event::Key(key_event) = event::read().unwrap() {
+            if key_event.kind == KeyEventKind::Press {
+                match key_event.code {
+                    KeyCode::Char(c) => return Some(c),
+                    KeyCode::Enter => return Some('\n'),
+                    _ => {}
                 }
             }
         }
-        None
+    }
+    None
 }

@@ -4,14 +4,14 @@ use crate::game::Game;
 use crate::renderer::web_render;
 
 mod game;
-mod ui;
-mod player;
 mod ghosts;
 mod maps;
+mod player;
 mod renderer;
+mod storage;
+mod ui;
 
 use wasm_bindgen::prelude::*;
-
 
 #[wasm_bindgen]
 pub struct WebGame {
@@ -24,13 +24,13 @@ impl WebGame {
     pub fn new() -> WebGame {
         WebGame { game: Game::new() }
     }
-    pub fn handle_input(&mut self, key: &str){
+    pub fn handle_input(&mut self, key: &str) {
         self.game.handle_input(key);
     }
     pub fn tick(&mut self) {
         self.game.tick();
     }
-    pub fn render_html(&self) -> String{
+    pub fn render_html(&self) -> String {
         web_render(&self.game.render())
     }
 }

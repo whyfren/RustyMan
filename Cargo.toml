@@ -1,6 +1,6 @@
 [package]
 name = "rustyman-game"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "A horror-twist terminal pacman-like game, with limited view. be careful of ghost, boo!"
 license = "MIT"
