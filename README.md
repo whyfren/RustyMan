@@ -15,17 +15,11 @@ also you can have temporary **full view** by eating **power pallete!** you can *
 
 
 ## SneakPeek
-### Terminal
 ---
-| Main Menu | Gameplay |
-| :---: | :---: |
-|![Terminal Main Menu](https://raw.githubusercontent.com/whyfren/RustyMan/main/docs/screenshoot/Terminal_MainMenu.png)|![Terminal Game Play](https://raw.githubusercontent.com/whyfren/RustyMan/main/docs/screenshoot/Terminal_GamePlay.png)|
+| Terminal Gameplay | Web Gameplay | Level Select |
+| :---: | :---: | :---: |
+|![Terminal Game Play](https://raw.githubusercontent.com/whyfren/RustyMan/main/docs/screenshoot/Terminal_GamePlay.png)|![Web Game Play](https://raw.githubusercontent.com/whyfren/RustyMan/main/docs/screenshoot/Web_GamePlay.png)| |![Level Select](https://raw.githubusercontent.com/whyfren/RustyMan/main/docs/screenshoot/Level_Select.png) |
 
-### Website
----
-| Main Menu | Gameplay |
-| :---: | :---: |
-|![Web Main Menu](https://raw.githubusercontent.com/whyfren/RustyMan/main/docs/screenshoot/Web_MainMenu.png)|![Web Game Play](https://raw.githubusercontent.com/whyfren/RustyMan/main/docs/screenshoot/Web_GamePlay.png)  |
 
    
 
@@ -82,6 +76,7 @@ feel free to check it out!
 |S|Down|
 |D|Right|
 |Q|Quit|
+|E|Select Level|
 |Enter|select|
 
 ## Roadmap
