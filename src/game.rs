@@ -167,8 +167,7 @@ impl Game {
             GameState::TheEnd => {
                 match key {
                     "Enter" => {
-                        *self = Game::new();
-                        self.state = GameState::Playing;
+                        self.start_level(1);
                     }
                     "q" => {self.state = GameState::MainMenu}
                     _ => {}

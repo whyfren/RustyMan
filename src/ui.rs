@@ -167,7 +167,7 @@ pub fn ghost_detector(player: &Player, ghost: &Ghost) -> Frame {
 pub fn select_level(selected: u8, save: &SaveData) -> Frame {
 
 
-    let page = (save.current_level - 1) / LEVELS_PER_PAGE;
+    let page = (selected - 1) / LEVELS_PER_PAGE;
     let total_pages = MAX_LEVEL.div_ceil(LEVELS_PER_PAGE);
 
     let start = page * LEVELS_PER_PAGE + 1;
