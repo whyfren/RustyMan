@@ -59,11 +59,15 @@ pub fn winning(win: bool, player: &Player, total_score: i32) -> Frame {
     }
     frame.new_line();
 
+    frame.pushln("===============================", Color::Default, true);
+
     frame.push("YOUR SCORE: ", Color::Default, true);
     frame.pushln(&player.score.to_string(), Color::Default, true);
 
     frame.push("TOTAL SCORE: ", Color::Default, true);
     frame.pushln(&total_score.to_string(), Color::Default, true);
+
+    frame.pushln("===============================", Color::Default, true);
 
     if win {
         frame.push("Press Enter To ", Color::Default, true);
@@ -93,6 +97,8 @@ pub fn level_continue(current_level: &u8) -> Frame {
         Color::Default,
         true,
     );
+    frame.pushln("===============================", Color::Default, true);
+
     frame.push("Press Enter To ", Color::Default, true);
     frame.pushln("Continue", Color::Green, true);
 
